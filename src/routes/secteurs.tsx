@@ -19,7 +19,7 @@ export const Route = createFileRoute("/secteurs")({
 });
 
 function SectorsPage() {
-  const [active, setActive] = useState(sectorChoices[0]);
+  const [active, setActive] = useState<(typeof sectorChoices)[number]>(sectorChoices[0]!);
   const suggestions = getSuggestions(active.universe, active.need);
 
   return (

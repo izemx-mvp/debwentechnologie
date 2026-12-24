@@ -304,10 +304,10 @@ export function findProduct(slug: string): Product | undefined {
 
 export function getSuggestions(universe: "Alimentaire" | "Industriel", need: string): Product[] {
   const matching = products.filter(
-    (product) => (product.universe === universe || product.universe === "Mixte") && product.uses.includes(need),
+    (product) => (product.universe === universe || product.universe === "Mixte") && product.uses.some((use) => use === need),
   );
   const remaining = products.filter(
-    (product) => (product.universe === universe || product.universe === "Mixte") && !matching.includes(product),
+    (product) => (product.universe === universe || product.universe === "Mixte") && !matching.some((match) => match.slug === product.slug),
   );
   return [...matching, ...remaining].slice(0, 3);
 }
