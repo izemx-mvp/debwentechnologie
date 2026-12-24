@@ -10,33 +10,124 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DevisRouteImport } from './routes/devis'
+import { Route as EntrepriseRouteImport } from './routes/entreprise'
+import { Route as ProduitsRouteImport } from './routes/produits'
+import { Route as SecteursRouteImport } from './routes/secteurs'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ProduitsIndexRouteImport } from './routes/produits.index'
+import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevisRoute = DevisRouteImport.update({
+  id: '/devis',
+  path: '/devis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrepriseRoute = EntrepriseRouteImport.update({
+  id: '/entreprise',
+  path: '/entreprise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProduitsRoute = ProduitsRouteImport.update({
+  id: '/produits',
+  path: '/produits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecteursRoute = SecteursRouteImport.update({
+  id: '/secteurs',
+  path: '/secteurs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProduitsIndexRoute = ProduitsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProduitsRoute,
+} as any)
+const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ProduitsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/devis': typeof DevisRoute
+  '/entreprise': typeof EntrepriseRoute
+  '/produits': typeof ProduitsRouteWithChildren
+  '/secteurs': typeof SecteursRoute
+  '/services': typeof ServicesRoute
+  '/produits/$slug': typeof ProduitsSlugRoute
+  '/produits/': typeof ProduitsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/devis': typeof DevisRoute
+  '/entreprise': typeof EntrepriseRoute
+  '/secteurs': typeof SecteursRoute
+  '/services': typeof ServicesRoute
+  '/produits/$slug': typeof ProduitsSlugRoute
+  '/produits': typeof ProduitsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/devis': typeof DevisRoute
+  '/entreprise': typeof EntrepriseRoute
+  '/produits': typeof ProduitsRouteWithChildren
+  '/secteurs': typeof SecteursRoute
+  '/services': typeof ServicesRoute
+  '/produits/$slug': typeof ProduitsSlugRoute
+  '/produits/': typeof ProduitsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/devis'
+    | '/entreprise'
+    | '/produits'
+    | '/secteurs'
+    | '/services'
+    | '/produits/$slug'
+    | '/produits/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/devis'
+    | '/entreprise'
+    | '/secteurs'
+    | '/services'
+    | '/produits/$slug'
+    | '/produits'
+  id:
+    | '__root__'
+    | '/'
+    | '/devis'
+    | '/entreprise'
+    | '/produits'
+    | '/secteurs'
+    | '/services'
+    | '/produits/$slug'
+    | '/produits/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DevisRoute: typeof DevisRoute
+  EntrepriseRoute: typeof EntrepriseRoute
+  ProduitsRoute: typeof ProduitsRouteWithChildren
+  SecteursRoute: typeof SecteursRoute
+  ServicesRoute: typeof ServicesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +139,79 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/devis': {
+      id: '/devis'
+      path: '/devis'
+      fullPath: '/devis'
+      preLoaderRoute: typeof DevisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entreprise': {
+      id: '/entreprise'
+      path: '/entreprise'
+      fullPath: '/entreprise'
+      preLoaderRoute: typeof EntrepriseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produits': {
+      id: '/produits'
+      path: '/produits'
+      fullPath: '/produits'
+      preLoaderRoute: typeof ProduitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/secteurs': {
+      id: '/secteurs'
+      path: '/secteurs'
+      fullPath: '/secteurs'
+      preLoaderRoute: typeof SecteursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produits/': {
+      id: '/produits/'
+      path: '/'
+      fullPath: '/produits/'
+      preLoaderRoute: typeof ProduitsIndexRouteImport
+      parentRoute: typeof ProduitsRoute
+    }
+    '/produits/$slug': {
+      id: '/produits/$slug'
+      path: '/$slug'
+      fullPath: '/produits/$slug'
+      preLoaderRoute: typeof ProduitsSlugRouteImport
+      parentRoute: typeof ProduitsRoute
+    }
   }
 }
 
+interface ProduitsRouteChildren {
+  ProduitsSlugRoute: typeof ProduitsSlugRoute
+  ProduitsIndexRoute: typeof ProduitsIndexRoute
+}
+
+const ProduitsRouteChildren: ProduitsRouteChildren = {
+  ProduitsSlugRoute: ProduitsSlugRoute,
+  ProduitsIndexRoute: ProduitsIndexRoute,
+}
+
+const ProduitsRouteWithChildren = ProduitsRoute._addFileChildren(
+  ProduitsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DevisRoute: DevisRoute,
+  EntrepriseRoute: EntrepriseRoute,
+  ProduitsRoute: ProduitsRouteWithChildren,
+  SecteursRoute: SecteursRoute,
+  ServicesRoute: ServicesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
