@@ -1,14 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { FamilyWall, Process } from "@/components/sections";
+import { Closing } from "@/components/site-shell";
+import { Stage } from "@/components/stage";
+import { lime } from "@/data/stages";
+import { sectorChoices } from "@/lib/products";
 import { site } from "@/lib/site";
 
 export const Route = createFileRoute("/entreprise")({
   head: () => ({
     meta: [
       { title: "L’entreprise — DEBWEN TECHNOLOGIE" },
-      { name: "description", content: "Découvrez DEBWEN TECHNOLOGIE, distributeur d’emballages alimentaires et industriels à Casablanca." },
+      {
+        name: "description",
+        content:
+          "Découvrez DEBWEN TECHNOLOGIE, distributeur d’emballages alimentaires et industriels à Casablanca.",
+      },
       { property: "og:title", content: "L’entreprise — DEBWEN TECHNOLOGIE" },
-      { property: "og:description", content: "Un distributeur d’emballages alimentaires et industriels à Casablanca." },
+      {
+        property: "og:description",
+        content: "Un distributeur d’emballages alimentaires et industriels à Casablanca.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -19,29 +31,66 @@ export const Route = createFileRoute("/entreprise")({
 function CompanyPage() {
   return (
     <>
-      <header className="section-wrap page-intro">
-        <span className="eyebrow">FACE 02 · L’ENTREPRISE</span>
-        <h1 className="display-title">Un bon pli<br />change tout.</h1>
-        <p className="page-intro-copy">DEBWEN TECHNOLOGIE distribue des emballages alimentaires et industriels aux professionnels de Casablanca et de ses environs.</p>
-      </header>
-      <section className="section-wrap cut-section" aria-label="Les trois couches de l’entreprise">
-        <span className="eyebrow-line">LE CARTON, COUCHE APRÈS COUCHE</span>
-        <div className="layer-stack" style={{ marginTop: 28 }}>
-          <article className="layer"><span className="layer-number">COUCHE 01 · QUI NOUS SOMMES</span><h2>Un distributeur,<br />à votre écoute.</h2><p>Debwen Technologie SARL accompagne les professionnels dans le choix d’emballages alimentaires et industriels.</p><span className="corrugation" aria-hidden="true" /></article>
-          <article className="layer"><span className="layer-number">COUCHE 02 · NOTRE FAÇON DE FAIRE</span><h2>Du besoin<br />au bon pli.</h2><p>Nous échangeons sur votre usage, puis orientons votre recherche vers les familles de produits adaptées à votre activité.</p><span className="corrugation" aria-hidden="true" /></article>
-          <article className="layer"><span className="layer-number">COUCHE 03 · QUI NOUS SERVONS</span><h2>Des métiers<br />qui emballent.</h2><p>Fabricants, métiers alimentaires, commerces, restaurants et boulangeries trouvent ici un point de départ pour leur demande.</p><span className="corrugation" aria-hidden="true" /></article>
+      <Stage scene={{ ...lime, title: "Debwen", em: 2.71, cut: "cut-industrie" }}>
+        <h1>Un distributeur d’emballages à votre écoute.</h1>
+        <p>
+          Nous fournissons les professionnels au Maroc en emballages alimentaires et industriels,
+          depuis Aïn Sebaâ à Casablanca.
+        </p>
+      </Stage>
+
+      <section className="statement">
+        <h2>Deux univers, un seul fournisseur.</h2>
+        <div>
+          <p>
+            Une boulangerie a besoin de boîtes, mais aussi de cartons pour ses livraisons. Un atelier
+            commande du film étirable, et des gants pour ses équipes. Les besoins se croisent : nous
+            réunissons l’alimentaire et l’industriel dans une même demande.
+          </p>
+          <p>
+            Tout part de votre usage : ce que vous emballez, comment vous le présentez et comment il
+            voyage. Si un emballage ne convient pas, mieux vaut le savoir avant la commande.
+          </p>
         </div>
       </section>
-      <section className="section-wrap cut-section" aria-labelledby="address-heading">
-        <span className="eyebrow-line">L’ÉTIQUETTE D’EXPÉDITION</span>
-        <address className="address-label">
-          <span className="eyebrow">DEBWEN TECHNOLOGIE SARL</span>
-          <h2 id="address-heading">Casablanca<br />Aïn Sebaâ.</h2>
-          <p>{site.address}</p>
-          <p>{site.registration}<br />{site.ice}</p>
-          <a className="button button-olive" href={site.mapsUrl} target="_blank" rel="noreferrer">Ouvrir dans Google Maps <span aria-hidden="true">↗</span></a>
+
+      <section aria-label="Ce que nous distribuons">
+        <FamilyWall />
+      </section>
+
+      <section className="trades" aria-labelledby="trades-heading">
+        <h2 id="trades-heading">Pour qui nous travaillons</h2>
+        <ul>
+          {sectorChoices.map((sector) => (
+            <li key={sector.slug}>
+              <Link to="/secteurs" search={{ metier: sector.slug }}>
+                <strong>{sector.label}</strong>
+                <span>{sector.intro}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Process />
+
+      <section className="find" aria-labelledby="find-heading">
+        <h2 id="find-heading">Nous trouver</h2>
+        <address>
+          <a href={site.mapsUrl} target="_blank" rel="noreferrer">
+            {site.address}
+          </a>
+          <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>
+          <a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noreferrer">
+            WhatsApp {site.whatsappDisplay}
+          </a>
+          <span>
+            {site.legalName}, {site.registration}, {site.ice}
+          </span>
         </address>
       </section>
+
+      <Closing title="Quelle est votre activité ?" action="Demander un devis" />
     </>
   );
 }

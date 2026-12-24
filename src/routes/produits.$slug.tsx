@@ -1,8 +1,10 @@
+import { type CSSProperties } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
-import { ProductArt } from "@/components/product-art";
-import { AddProductButton } from "@/components/site-shell";
-import { findProduct } from "@/lib/products";
+import { Photo, sceneOf, toneStyle } from "@/components/photo";
+import { AddProductButton, Closing, ProductTile } from "@/components/site-shell";
+import { familyInfo } from "@/data/content";
+import { findProduct, productFamilies, products, sectorChoices } from "@/lib/products";
 
 export const Route = createFileRoute("/produits/$slug")({
   beforeLoad: ({ params }) => {
@@ -11,7 +13,8 @@ export const Route = createFileRoute("/produits/$slug")({
   head: ({ params }) => {
     const product = findProduct(params.slug);
     const title = product ? `${product.name} — DEBWEN TECHNOLOGIE` : "Produit — DEBWEN TECHNOLOGIE";
-    const description = product?.summary ?? "Découvrez les emballages distribués par DEBWEN TECHNOLOGIE.";
+    const description =
+      product?.summary ?? "Découvrez les emballages distribués par DEBWEN TECHNOLOGIE.";
     return {
       meta: [
         { title },
@@ -30,26 +33,120 @@ function ProductDetailPage() {
   const { slug } = Route.useParams();
   const product = findProduct(slug);
   if (!product) return null;
+  const siblings = products.filter(
+    (entry) => entry.family === product.family && entry.slug !== product.slug,
+  );
+
+  const family = productFamilies.findIndex((name) => name === product.family);
+  const info = familyInfo[family];
+  const scene = sceneOf(product);
+  const sectors = sectorChoices.filter((sector) =>
+    (sector.products as readonly string[]).includes(product.slug),
+  );
+  // Other families that answer the same need, in the same universe.
+  const partners = products
+    .filter(
+      (entry) =>
+        entry.family !== product.family &&
+        // Hygiene clothing protects people, not goods: keep it apart.
+        (entry.family === productFamilies[7]) === (product.family === productFamilies[7]) &&
+        (entry.universe === product.universe ||
+          entry.universe === "Mixte" ||
+          product.universe === "Mixte") &&
+        (entry.uses as readonly string[]).some((use) => product.uses.includes(use)),
+    )
+    .filter(
+      (entry, index, list) => list.findIndex((other) => other.family === entry.family) === index,
+    )
+    .slice(0, 4);
 
   return (
     <>
-      <header className="section-wrap page-intro">
-        <span className="eyebrow">FACE 04 · DÉCOUPE PRODUIT</span>
-        <h1 className="display-title">{product.name}</h1>
-        <p className="page-intro-copy">{product.family} · Univers {product.universe === "Mixte" ? "alimentaire et industriel" : product.universe.toLocaleLowerCase("fr")}</p>
-      </header>
-      <section className="section-wrap cut-section">
-        <div className="product-detail">
-          <div className="product-detail-art"><ProductArt product={product} large /></div>
-          <div className="product-detail-copy">
-            <span className="eyebrow">DÉCOUPE {String(product.art + 1).padStart(2, "0")} · {product.family}</span>
-            <h2>{product.name}</h2>
-            <p>{product.description}</p>
-            <div className="product-detail-points">{product.points.map((point) => <span key={point}>{point}</span>)}</div>
-            <div className="product-detail-actions"><AddProductButton slug={product.slug} /><Link className="button button-paper" to="/produits">Retour au catalogue</Link></div>
+      <section
+        className="product-detail"
+        style={{ ...toneStyle(scene), "--em": scene.em } as CSSProperties}
+        data-head={scene.bg}
+        data-ink={scene.ink}
+      >
+        <div className="product-detail-photo">
+          <span className="stage-word" aria-hidden="true">
+            {scene.title}
+          </span>
+          <Photo name={`produit-${product.slug}`} alt={product.name} eager />
+        </div>
+        <div className="product-detail-copy">
+          <nav className="crumbs" aria-label="Fil d’Ariane">
+            <Link to="/produits">Produits</Link>
+            <Link to="/produits" search={{ family: product.family }}>
+              {product.family}
+            </Link>
+          </nav>
+          <h1>{product.name}</h1>
+          <p className="lead">{product.description}</p>
+          <ul>
+            {product.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <div className="actions">
+            <AddProductButton slug={product.slug} />
+            <Link className="button button-outline" to="/devis">
+              Demander un devis
+            </Link>
           </div>
         </div>
       </section>
+      <section className="product-info">
+        {info && (
+          <div>
+            <h2>Bien choisir</h2>
+            <ul>
+              {info.choose.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {info && (
+          <div>
+            <h2>À préciser dans votre demande</h2>
+            <ul>
+              {info.ask.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div>
+          <h2>{sectors.length > 0 ? "Pour ces métiers" : "Usages"}</h2>
+          <ul>
+            {sectors.length > 0
+              ? sectors.map((sector) => (
+                  <li key={sector.slug}>
+                    <Link className="text-link" to="/secteurs" search={{ metier: sector.slug }}>
+                      {sector.label}
+                    </Link>
+                  </li>
+                ))
+              : product.uses.map((use) => (
+                  <li key={use}>{use.charAt(0).toLocaleUpperCase("fr") + use.slice(1)}</li>
+                ))}
+          </ul>
+        </div>
+      </section>
+      <section className="siblings">
+        <h2>À voir aussi</h2>
+        <div className="tiles">
+          {[...siblings, ...partners].slice(0, 4).map((entry) => (
+            <ProductTile key={entry.slug} slug={entry.slug} />
+          ))}
+        </div>
+      </section>
+      <Closing
+        title="Besoin d’un autre format ?"
+        action="Décrire mon besoin"
+        scene={{ cut: scene.cut }}
+      />
     </>
   );
 }

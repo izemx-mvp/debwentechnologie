@@ -10,17 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConseilsRouteImport } from './routes/conseils'
 import { Route as DevisRouteImport } from './routes/devis'
 import { Route as EntrepriseRouteImport } from './routes/entreprise'
 import { Route as ProduitsRouteImport } from './routes/produits'
 import { Route as SecteursRouteImport } from './routes/secteurs'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ConseilsIndexRouteImport } from './routes/conseils.index'
+import { Route as ConseilsSlugRouteImport } from './routes/conseils.$slug'
 import { Route as ProduitsIndexRouteImport } from './routes/produits.index'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConseilsRoute = ConseilsRouteImport.update({
+  id: '/conseils',
+  path: '/conseils',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevisRoute = DevisRouteImport.update({
@@ -48,6 +56,16 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConseilsIndexRoute = ConseilsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ConseilsRoute,
+} as any)
+const ConseilsSlugRoute = ConseilsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ConseilsRoute,
+} as any)
 const ProduitsIndexRoute = ProduitsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -61,12 +79,15 @@ const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/conseils': typeof ConseilsRouteWithChildren
   '/devis': typeof DevisRoute
   '/entreprise': typeof EntrepriseRoute
   '/produits': typeof ProduitsRouteWithChildren
   '/secteurs': typeof SecteursRoute
   '/services': typeof ServicesRoute
+  '/conseils/$slug': typeof ConseilsSlugRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/conseils/': typeof ConseilsIndexRoute
   '/produits/': typeof ProduitsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -75,30 +96,38 @@ export interface FileRoutesByTo {
   '/entreprise': typeof EntrepriseRoute
   '/secteurs': typeof SecteursRoute
   '/services': typeof ServicesRoute
+  '/conseils/$slug': typeof ConseilsSlugRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/conseils': typeof ConseilsIndexRoute
   '/produits': typeof ProduitsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/conseils': typeof ConseilsRouteWithChildren
   '/devis': typeof DevisRoute
   '/entreprise': typeof EntrepriseRoute
   '/produits': typeof ProduitsRouteWithChildren
   '/secteurs': typeof SecteursRoute
   '/services': typeof ServicesRoute
+  '/conseils/$slug': typeof ConseilsSlugRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/conseils/': typeof ConseilsIndexRoute
   '/produits/': typeof ProduitsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/conseils'
     | '/devis'
     | '/entreprise'
     | '/produits'
     | '/secteurs'
     | '/services'
+    | '/conseils/$slug'
     | '/produits/$slug'
+    | '/conseils/'
     | '/produits/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -107,22 +136,28 @@ export interface FileRouteTypes {
     | '/entreprise'
     | '/secteurs'
     | '/services'
+    | '/conseils/$slug'
     | '/produits/$slug'
+    | '/conseils'
     | '/produits'
   id:
     | '__root__'
     | '/'
+    | '/conseils'
     | '/devis'
     | '/entreprise'
     | '/produits'
     | '/secteurs'
     | '/services'
+    | '/conseils/$slug'
     | '/produits/$slug'
+    | '/conseils/'
     | '/produits/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConseilsRoute: typeof ConseilsRouteWithChildren
   DevisRoute: typeof DevisRoute
   EntrepriseRoute: typeof EntrepriseRoute
   ProduitsRoute: typeof ProduitsRouteWithChildren
@@ -137,6 +172,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conseils': {
+      id: '/conseils'
+      path: '/conseils'
+      fullPath: '/conseils'
+      preLoaderRoute: typeof ConseilsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/devis': {
@@ -174,6 +216,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conseils/': {
+      id: '/conseils/'
+      path: '/'
+      fullPath: '/conseils/'
+      preLoaderRoute: typeof ConseilsIndexRouteImport
+      parentRoute: typeof ConseilsRoute
+    }
+    '/conseils/$slug': {
+      id: '/conseils/$slug'
+      path: '/$slug'
+      fullPath: '/conseils/$slug'
+      preLoaderRoute: typeof ConseilsSlugRouteImport
+      parentRoute: typeof ConseilsRoute
+    }
     '/produits/': {
       id: '/produits/'
       path: '/'
@@ -191,6 +247,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ConseilsRouteChildren {
+  ConseilsSlugRoute: typeof ConseilsSlugRoute
+  ConseilsIndexRoute: typeof ConseilsIndexRoute
+}
+
+const ConseilsRouteChildren: ConseilsRouteChildren = {
+  ConseilsSlugRoute: ConseilsSlugRoute,
+  ConseilsIndexRoute: ConseilsIndexRoute,
+}
+
+const ConseilsRouteWithChildren = ConseilsRoute._addFileChildren(
+  ConseilsRouteChildren,
+)
+
 interface ProduitsRouteChildren {
   ProduitsSlugRoute: typeof ProduitsSlugRoute
   ProduitsIndexRoute: typeof ProduitsIndexRoute
@@ -207,6 +277,7 @@ const ProduitsRouteWithChildren = ProduitsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConseilsRoute: ConseilsRouteWithChildren,
   DevisRoute: DevisRoute,
   EntrepriseRoute: EntrepriseRoute,
   ProduitsRoute: ProduitsRouteWithChildren,

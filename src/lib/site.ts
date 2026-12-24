@@ -2,8 +2,7 @@ export const site = {
   name: "DEBWEN TECHNOLOGIE",
   shortName: "D.W.T",
   legalName: "Debwen Technologie SARL",
-  description:
-    "Distributeur de solutions d’emballage alimentaire et industriel à Casablanca.",
+  description: "Distributeur de solutions d’emballage alimentaire et industriel à Casablanca.",
   address: "345, bd Chefchaouni, Aïn Sebaâ, 20600 Casablanca",
   phoneDisplay: "+212 522 34 04 00",
   phoneHref: "+212522340400",
@@ -21,5 +20,6 @@ export const pageLinks = [
   { to: "/services", label: "Services", number: "03" },
   { to: "/produits", label: "Produits", number: "04" },
   { to: "/secteurs", label: "Secteurs", number: "05" },
-  { to: "/devis", label: "Devis et contact", number: "06" },
+  { to: "/conseils", label: "Conseils", number: "06" },
+  { to: "/devis", label: "Devis et contact", number: "07" },
 ] as const;

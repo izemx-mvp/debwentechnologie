@@ -17,11 +17,11 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 function NotFoundComponent() {
   return (
     <section className="not-found section-wrap">
-      <span className="eyebrow">FACE 404 · PATRON INCOMPLET</span>
-      <div className="not-found-box" aria-hidden="true"><span /><span /><span /></div>
-      <h1>Cette boîte est vide.</h1>
-      <p>Cette face n’existe pas encore. Reprenons le fil du carton.</p>
-      <Link className="button button-olive" to="/">Retour à l’accueil <span aria-hidden="true">↗</span></Link>
+      <h1>Page introuvable</h1>
+      <p>Cette page n’existe pas ou a changé d’adresse.</p>
+      <Link className="button button-olive" to="/">
+        Retour à l’accueil
+      </Link>
     </section>
   );
 }
@@ -35,12 +35,22 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <section className="not-found section-wrap">
-      <span className="eyebrow">LE CARTON A BESOIN D’UN NOUVEAU PLI</span>
-      <h1>Cette face ne s’ouvre pas.</h1>
-      <p>Essayez de la replier ou revenez à l’accueil.</p>
+      <h1>Cette page ne s’ouvre pas.</h1>
+      <p>Réessayez, ou revenez à l’accueil.</p>
       <div className="error-actions">
-        <button className="button button-olive" type="button" onClick={() => { router.invalidate(); reset(); }}>Réessayer</button>
-        <Link className="button button-paper" to="/">Accueil</Link>
+        <button
+          className="button button-olive"
+          type="button"
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
+        >
+          Réessayer
+        </button>
+        <Link className="button button-outline" to="/">
+          Accueil
+        </Link>
       </div>
     </section>
   );
@@ -52,10 +62,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "DEBWEN TECHNOLOGIE — Emballages à Casablanca" },
-      { name: "description", content: "Distributeur d’emballages alimentaires et industriels à Casablanca. Explorez les produits, services et préparez une demande de devis." },
+      {
+        name: "description",
+        content:
+          "Distributeur d’emballages alimentaires et industriels à Casablanca. Explorez les produits, services et préparez une demande de devis.",
+      },
       { name: "author", content: "DEBWEN TECHNOLOGIE" },
       { property: "og:title", content: "DEBWEN TECHNOLOGIE — Emballages à Casablanca" },
-      { property: "og:description", content: "Distributeur d’emballages alimentaires et industriels à Casablanca." },
+      {
+        property: "og:description",
+        content: "Distributeur d’emballages alimentaires et industriels à Casablanca.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -64,7 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -76,7 +96,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+      </head>
       <body>
         {children}
         <Scripts />
@@ -90,7 +112,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ProductRequestProvider>
-        <SiteShell><Outlet /></SiteShell>
+        <SiteShell>
+          <Outlet />
+        </SiteShell>
       </ProductRequestProvider>
     </QueryClientProvider>
   );
